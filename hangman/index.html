@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="game-container">
+        <h1>Hangman</h1>
+
+        <div class="difficulty-selector">
+            <button class="difficulty-btn baby active" data-difficulty="baby">Baby Mode</button>
+            <button class="difficulty-btn pro" data-difficulty="pro">Pro Mode</button>
+            <button class="difficulty-btn hacker" data-difficulty="hacker">Hacker Mode</button>
+        </div>
+
+        <div class="timer" id="timer">2:30</div>
+
+        <div class="hangman-container">
+            <svg class="hangman" viewBox="0 0 200 280">
+                <!-- Lava pit (always visible) -->
+                <defs>
+                    <linearGradient id="lavaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ff6600"/>
+                        <stop offset="50%" style="stop-color:#ff3300"/>
+                        <stop offset="100%" style="stop-color:#cc0000"/>
+                    </linearGradient>
+                    <filter id="lavaGlow">
+                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                        <feMerge>
+                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Lava pool -->
+                <ellipse class="lava" cx="100" cy="265" rx="80" ry="15" fill="url(#lavaGradient)" filter="url(#lavaGlow)"/>
+                <ellipse class="lava-surface" cx="100" cy="260" rx="70" ry="10" fill="#ff9933" opacity="0.7"/>
+
+                <!-- Lava bubbles -->
+                <circle class="lava-bubble bubble1" cx="70" cy="260" r="3" fill="#ffcc00"/>
+                <circle class="lava-bubble bubble2" cx="100" cy="262" r="4" fill="#ffcc00"/>
+                <circle class="lava-bubble bubble3" cx="130" cy="258" r="3" fill="#ffcc00"/>
+
+                <!-- Support structure (top bar) -->
+                <line class="structure" x1="20" y1="15" x2="180" y2="15" stroke="#444" stroke-width="6"/>
+
+                <!-- 5 Support ropes (these get cut) -->
+                <line class="support-rope rope-head" x1="100" y1="15" x2="100" y2="45"/>
+                <line class="support-rope rope-left-arm" x1="50" y1="15" x2="72" y2="111"/>
+                <line class="support-rope rope-right-arm" x1="150" y1="15" x2="128" y2="111"/>
+                <line class="support-rope rope-left-leg" x1="40" y1="15" x2="75" y2="175"/>
+                <line class="support-rope rope-right-leg" x1="160" y1="15" x2="125" y2="175"/>
+
+                <!-- Hangman body (always visible, suspended by ropes) -->
+                <g class="body-group">
+                    <!-- Head image placeholder -->
+                    <image class="doom-head" id="doomHead" x="75" y="40" width="50" height="50" href="doom_look.gif"/>
+
+                    <!-- Body -->
+                    <line class="person body" x1="100" y1="85" x2="100" y2="145" stroke="#1a1a2e" stroke-width="4"/>
+
+                    <!-- Arms -->
+                    <line class="person left-arm" x1="100" y1="100" x2="70" y2="120" stroke="#1a1a2e" stroke-width="4"/>
+                    <line class="person right-arm" x1="100" y1="100" x2="130" y2="120" stroke="#1a1a2e" stroke-width="4"/>
+
+                    <!-- Legs -->
+                    <line class="person left-leg" x1="100" y1="145" x2="75" y2="185" stroke="#1a1a2e" stroke-width="4"/>
+                    <line class="person right-leg" x1="100" y1="145" x2="125" y2="185" stroke="#1a1a2e" stroke-width="4"/>
+                </g>
+
+            </svg>
+            <img src="chainsaw.png" class="chainsaw-img" id="chainsawImg" alt="Chainsaw">
+            <div class="win-scene" id="winScene">
+                <div class="volcano"></div>
+                <div class="volcano-smoke"></div>
+                <div class="lava-rocks"></div>
+                <div class="grass"></div>
+            </div>
+        </div>
+
+        <!-- Audio elements -->
+        <audio id="chainsawSound" src="chainsaw.mp3" preload="auto"></audio>
+        <audio id="screamSound" src="man-scream.mp3" preload="auto"></audio>
+
+        <div class="word-display" id="wordDisplay"></div>
+
+        <div class="result-message" id="resultMessage"></div>
+
+        <div class="message" id="message"></div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <div class="button-row">
+            <button class="hint-btn" id="hintBtn">Hint (<span id="hintsLeft">3</span>)</button>
+            <button class="new-game-btn" id="newGameBtn">New Game</button>
+        </div>
+
+        <div class="stats">
+            <span>Wins: <span id="wins">0</span></span>
+            <span>Losses: <span id="losses">0</span></span>
+        </div>
+    </div>
+
+    <script src="words.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

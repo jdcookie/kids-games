@@ -1,0 +1,709 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game-container {
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+}
+
+h1 {
+    color: #1a1a2e;
+    margin-bottom: 15px;
+    font-size: 2.5rem;
+}
+
+.difficulty-selector {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.difficulty-btn {
+    padding: 8px 12px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.difficulty-btn.baby {
+    color: #27ae60;
+    border-color: #27ae60;
+}
+
+.difficulty-btn.baby.active,
+.difficulty-btn.baby:hover {
+    background: #27ae60;
+    color: white;
+}
+
+.difficulty-btn.pro {
+    color: #f39c12;
+    border-color: #f39c12;
+}
+
+.difficulty-btn.pro.active,
+.difficulty-btn.pro:hover {
+    background: #f39c12;
+    color: white;
+}
+
+.difficulty-btn.hacker {
+    color: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.difficulty-btn.hacker.active,
+.difficulty-btn.hacker:hover {
+    background: #e74c3c;
+    color: white;
+}
+
+.hangman-container {
+    margin: 20px 0;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hangman {
+    width: 200px;
+    height: 280px;
+    position: relative;
+    z-index: 10;
+}
+
+/* Support ropes */
+.support-rope {
+    stroke: #8B4513;
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: all 0.3s ease;
+}
+
+.support-rope.cut {
+    opacity: 0;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+}
+
+/* Lava default state with transition */
+.lava,
+.lava-surface,
+.lava-bubble {
+    transition: opacity 0.5s ease;
+}
+
+/* Lava animations */
+@keyframes lavaBubble1 {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
+    50% { transform: translateY(-8px) scale(1.3); opacity: 1; }
+}
+
+@keyframes lavaBubble2 {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+    50% { transform: translateY(-10px) scale(1.4); opacity: 1; }
+}
+
+@keyframes lavaBubble3 {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.8; }
+    50% { transform: translateY(-6px) scale(1.2); opacity: 1; }
+}
+
+@keyframes lavaGlow {
+    0%, 100% { filter: url(#lavaGlow) brightness(1); }
+    50% { filter: url(#lavaGlow) brightness(1.2); }
+}
+
+.lava-bubble.bubble1 { animation: lavaBubble1 2s ease-in-out infinite; }
+.lava-bubble.bubble2 { animation: lavaBubble2 2.5s ease-in-out infinite 0.5s; }
+.lava-bubble.bubble3 { animation: lavaBubble3 1.8s ease-in-out infinite 1s; }
+.lava { animation: lavaGlow 3s ease-in-out infinite; }
+
+/* Body group - suspended person */
+.body-group {
+    transition: transform 1s ease-in;
+}
+
+/* Falling animation */
+@keyframes fallIntoLava {
+    0% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(20px) rotate(10deg); }
+    60% { transform: translateY(50px) rotate(-5deg); }
+    100% { transform: translateY(100px) rotate(15deg); opacity: 0; }
+}
+
+.hangman.falling .body-group {
+    animation: fallIntoLava 1s ease-in forwards;
+}
+
+/* Chainsaw image */
+.chainsaw-img {
+    position: absolute;
+    width: 120px;
+    height: auto;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    transform: translateX(-150px) rotate(20deg);
+}
+
+.chainsaw-img.cutting {
+    opacity: 1;
+    animation: chainsawSlice 3s ease-in-out forwards, chainsawVibrate 0.05s linear infinite;
+}
+
+@keyframes chainsawSlice {
+    0% {
+        transform: translateX(-150px) rotate(20deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    30% {
+        transform: translateX(0px) rotate(20deg);
+    }
+    50% {
+        transform: translateX(20px) rotate(20deg);
+    }
+    70% {
+        transform: translateX(0px) rotate(20deg);
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(200px) rotate(20deg);
+        opacity: 0;
+    }
+}
+
+@keyframes chainsawVibrate {
+    0%, 100% { margin-top: 0; }
+    25% { margin-top: -2px; }
+    75% { margin-top: 2px; }
+}
+
+/* Doom head image */
+.doom-head {
+    transition: opacity 0.2s ease;
+}
+
+.word-display {
+    font-size: 2.5rem;
+    letter-spacing: 0.15em;
+    margin: 30px 0;
+    color: #1a1a2e;
+    font-weight: bold;
+    min-height: 50px;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 0 10px;
+}
+
+.message {
+    font-size: 1.5rem;
+    margin: 20px 0;
+    min-height: 40px;
+    font-weight: bold;
+}
+
+.message.win {
+    color: #27ae60;
+}
+
+.message.lose {
+    color: #e74c3c;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.message.lose strong {
+    font-size: 2rem;
+    display: block;
+    margin: 5px 0;
+}
+
+.big-emoji {
+    font-size: 3rem;
+    display: block;
+}
+
+/* Win scene - volcano and grass */
+.win-scene {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.win-scene.show {
+    opacity: 1;
+    animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Result message - below the word */
+.result-message {
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0;
+}
+
+.result-message .big-emoji {
+    font-size: 3rem;
+}
+
+.result-message strong {
+    font-size: 2rem;
+    margin: 5px 0;
+}
+
+.result-message.win strong {
+    color: #27ae60;
+}
+
+.result-message.lose strong {
+    color: #e74c3c;
+}
+
+.result-message .result-word {
+    font-size: 1rem;
+    color: #666;
+}
+
+/* Volcano background - 2x size */
+.volcano {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 120px solid transparent;
+    border-right: 120px solid transparent;
+    border-bottom: 200px solid #5d4037;
+    z-index: 1;
+}
+
+.volcano::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    left: -50px;
+    width: 100px;
+    height: 50px;
+    background: #3e2723;
+    border-radius: 50% 50% 0 0;
+}
+
+/* Lava glow at crater */
+.volcano::after {
+    content: '';
+    position: absolute;
+    top: -30px;
+    left: -35px;
+    width: 70px;
+    height: 35px;
+    background: radial-gradient(ellipse, #ff6600 0%, #ff3300 50%, transparent 70%);
+    border-radius: 50%;
+    animation: lavaGlow 1s ease-in-out infinite alternate;
+}
+
+/* Volcano eruption - lava and fire */
+.volcano-smoke {
+    position: absolute;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+}
+
+/* Lava spurts */
+.volcano-smoke::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 60px;
+    background: linear-gradient(to top, #ff3300, #ff6600, #ffcc00);
+    border-radius: 50% 50% 20% 20%;
+    left: -10px;
+    bottom: 0;
+    animation: lavaSpurt 0.8s ease-out infinite;
+}
+
+.volcano-smoke::after {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 45px;
+    background: linear-gradient(to top, #ff3300, #ff9900, #ffcc00);
+    border-radius: 50% 50% 20% 20%;
+    left: 15px;
+    bottom: 0;
+    animation: lavaSpurt 0.6s ease-out infinite 0.2s;
+}
+
+/* Flying lava rocks */
+.lava-rocks {
+    position: absolute;
+    bottom: 210px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+}
+
+.lava-rocks::before,
+.lava-rocks::after {
+    content: '';
+    position: absolute;
+    background: #ff3300;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #ff6600;
+}
+
+.lava-rocks::before {
+    width: 12px;
+    height: 12px;
+    animation: rockFly1 1.5s ease-out infinite;
+}
+
+.lava-rocks::after {
+    width: 8px;
+    height: 8px;
+    animation: rockFly2 1.2s ease-out infinite 0.4s;
+}
+
+@keyframes lavaSpurt {
+    0% {
+        transform: scaleY(0.5) translateY(0);
+        opacity: 1;
+    }
+    50% {
+        transform: scaleY(1.2) translateY(-20px);
+        opacity: 1;
+    }
+    100% {
+        transform: scaleY(0.5) translateY(0);
+        opacity: 0.8;
+    }
+}
+
+@keyframes rockFly1 {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-40px, -80px) scale(0.3);
+        opacity: 0;
+    }
+}
+
+@keyframes rockFly2 {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(50px, -60px) scale(0.3);
+        opacity: 0;
+    }
+}
+
+/* Grass at the bottom */
+.grass {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: linear-gradient(to bottom, #4caf50 0%, #388e3c 50%, #2e7d32 100%);
+    border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+    z-index: 15;
+}
+
+.grass::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 10%;
+    right: 10%;
+    height: 15px;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 5px,
+        #66bb6a 5px,
+        #66bb6a 7px
+    );
+}
+
+@keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* Hide lava when winning */
+.hangman.winning ~ .win-scene .grass {
+    z-index: 20;
+}
+
+.hangman.winning .lava,
+.hangman.winning .lava-surface,
+.hangman.winning .lava-bubble {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+/* Win state - man lands on grass */
+.hangman.winning .body-group {
+    animation: landOnGrass 1s ease-out forwards;
+}
+
+.hangman.winning .person {
+    stroke: #fff;
+    filter: drop-shadow(0 0 3px #000);
+}
+
+@keyframes landOnGrass {
+    0% { transform: translateY(0); }
+    60% { transform: translateY(80px); }
+    80% { transform: translateY(70px); }
+    100% { transform: translateY(75px); }
+}
+
+/* Confetti */
+.confetti-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    opacity: 0;
+}
+
+.confetti.active {
+    opacity: 1;
+    animation: confettiFall 3s ease-out forwards;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.key {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #5dade2, #3498db);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.key:hover:not(:disabled) {
+    background: linear-gradient(145deg, #85c1e9, #5dade2);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 6px 12px rgba(52, 152, 219, 0.4);
+}
+
+.key:active:not(:disabled) {
+    transform: translateY(0) scale(0.95);
+    box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+}
+
+.key:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+    box-shadow: none;
+}
+
+.key.correct {
+    background: linear-gradient(145deg, #58d68d, #27ae60);
+    box-shadow: 0 0 20px rgba(39, 174, 96, 0.6);
+    animation: correctPop 0.5s ease;
+}
+
+.key.wrong {
+    background: linear-gradient(145deg, #ec7063, #e74c3c);
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.6);
+    animation: wrongShake 0.5s ease;
+}
+
+@keyframes correctPop {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.3); box-shadow: 0 0 30px rgba(39, 174, 96, 0.8); }
+    50% { transform: scale(0.9); }
+    75% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+@keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+.button-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.new-game-btn {
+    background: #9b59b6;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.new-game-btn:hover {
+    background: #8e44ad;
+    transform: translateY(-2px);
+}
+
+.hint-btn {
+    background: #f39c12;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hint-btn:hover:not(:disabled) {
+    background: #d68910;
+    transform: translateY(-2px);
+}
+
+.hint-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.stats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    color: #666;
+    font-size: 1rem;
+}
+
+.stats span {
+    padding: 5px 15px;
+    background: #f0f0f0;
+    border-radius: 20px;
+}
+
+/* Timer styles */
+.timer {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #1a1a2e;
+    margin: 10px 0;
+}
+
+.timer.warning {
+    color: #e67e22;
+}
+
+.timer.danger {
+    color: #e74c3c;
+    animation: pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@media (max-width: 480px) {
+    .game-container {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    .word-display {
+        font-size: 1.8rem;
+        letter-spacing: 8px;
+    }
+
+    .key {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+}

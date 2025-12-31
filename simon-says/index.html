@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Hudson and Jaxon Says</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Start Screen -->
+  <div id="start-screen" class="screen active">
+    <h1>🎮 Hudson and Jaxon Says</h1>
+    <p>Watch the pattern, then repeat it!</p>
+    <div class="difficulty-selector">
+      <button class="difficulty-btn" data-difficulty="easy">Easy Peasy</button>
+      <button class="difficulty-btn active" data-difficulty="normal">Normal</button>
+      <button class="difficulty-btn" data-difficulty="hard">God Mode</button>
+    </div>
+    <button class="btn" id="start-btn">Play</button>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen">
+    <button class="back-btn" id="back-btn">← Back</button>
+    <div class="score-display">Score: <span id="score">0</span></div>
+    <div class="status-message" id="status">Get ready...</div>
+    <div class="button-grid" id="button-grid">
+      <!-- Buttons generated dynamically based on difficulty -->
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="screen">
+    <h2>Game Over!</h2>
+    <div class="final-score" id="final-score">0</div>
+    <div class="high-score" id="high-score-display">Best: 0</div>
+    <button class="btn" id="restart-btn">Play Again</button>
+  </div>
+
+  <!-- Tone.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
